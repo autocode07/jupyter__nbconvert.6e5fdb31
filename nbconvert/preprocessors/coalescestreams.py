@@ -9,7 +9,7 @@ from nbconvert.preprocessors import Preprocessor
 CR_PAT = re.compile(r".*\r(?=[^\n])")
 
 
-class CoalesceStreamsPreprocessor(Preprocessor):
+class CoalesceStreamsPreprocessor():
     """
     Merge consecutive sequences of stream output into single stream
     to prevent extra newlines inserted at flush calls
