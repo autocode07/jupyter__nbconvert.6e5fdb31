@@ -13,7 +13,7 @@ from nbconvert.preprocessors.base import Preprocessor
 from .html import HTMLExporter
 
 
-class _RevealMetadataPreprocessor(Preprocessor):
+class _RevealMetadataPreprocessor():
     # A custom preprocessor adding convenience metadata to cells
 
     def preprocess(self, nb, resources=None):
