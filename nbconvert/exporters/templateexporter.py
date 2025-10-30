@@ -223,26 +223,6 @@ class TemplateExporter(Exporter):
                 self.extra_template_basedirs = [directory]
         return template_name
 
-    @observe("template_file")
-    def _template_file_changed(self, change):
-        new = change["new"]
-        if new == "default":
-            self.template_file = self.default_template  # type:ignore[attr-defined]
-            return
-        # check if template_file is a file path
-        # rather than a name already on template_path
-        full_path = os.path.abspath(new)
-        if os.path.isfile(full_path):
-            directory, self.template_file = os.path.split(full_path)
-            self.extra_template_paths = [directory, *self.extra_template_paths]
-            # While not strictly an invalid template file name, the extension hints that there isn't a template directory involved
-            if self.template_file and self.template_file.endswith(".tpl"):
-                warnings.warn(
-                    f"5.x style template file passed '{new}'. Use --template-name for the template directory with a index.<ext>.j2 file and/or --template-file to denote a different template.",
-                    DeprecationWarning,
-                    stacklevel=2,
-                )
-
     @default("template_file")
     def _template_file_default(self):
         if self.template_extension:
@@ -384,12 +364,6 @@ class TemplateExporter(Exporter):
     ) -> tuple[str, dict[str, t.Any]]:
         """Convert a notebook from a filename."""
         return super().from_filename(filename, resources, **kw)  # type:ignore[return-value]
-
-    def from_file(  # type:ignore[override]
-        self, file_stream: t.Any, resources: dict[str, t.Any] | None = None, **kw: t.Any
-    ) -> tuple[str, dict[str, t.Any]]:
-        """Convert a notebook from a file."""
-        return super().from_file(file_stream, resources, **kw)  # type:ignore[return-value]
 
     def from_notebook_node(  # type:ignore[explicit-override, override]
         self, nb: NotebookNode, resources: dict[str, t.Any] | None = None, **kw: t.Any
@@ -548,15 +522,6 @@ class TemplateExporter(Exporter):
                     kwargs.update(self.config[preprocessor_cls.__name__])
                 preprocessor = preprocessor_cls(**kwargs)  # noqa: PLW2901
                 self.register_preprocessor(preprocessor)
-
-    def _get_conf(self):
-        conf: dict[str, t.Any] = {}  # the configuration once all conf files are merged
-        for path in map(Path, self.template_paths):
-            conf_path = path / "conf.json"
-            if conf_path.exists():
-                with conf_path.open() as f:
-                    conf = recursive_update(conf, json.load(f))
-        return conf
 
     @default("template_paths")
     def _template_paths(self, prune=True, root_dirs=None):
